@@ -2,6 +2,8 @@ import pandas as pd
 from engine.db import get_connection
 
 NUMERIC_COLUMNS = ["quantity", "entry_price", "exit_price", "fees", "stop_loss"]
+TIME_COLUMNS = ["entry_time", "exit_time", "created_at"]
+LOCAL_TZ = "Europe/Athens"
 
 
 def add_trade(ticker, side, quantity, entry_price, entry_time,
@@ -42,6 +44,8 @@ def get_trades():
 
     df = pd.DataFrame(rows, columns=columns)
     df[NUMERIC_COLUMNS] = df[NUMERIC_COLUMNS].astype(float)
+    for col in TIME_COLUMNS:
+        df[col] = pd.to_datetime(df[col], utc=True).dt.tz_convert(LOCAL_TZ)
     return df
 
 
