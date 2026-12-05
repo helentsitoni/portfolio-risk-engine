@@ -4,12 +4,19 @@ import streamlit as st
 
 from engine.trades import add_trade
 
+st.set_page_config(page_title="New Trade", layout="wide")
 st.title("New Trade")
+
+# A new form_id gives a fresh, empty form after a successful save
+if "form_id" not in st.session_state:
+    st.session_state.form_id = 0
+if "flash" in st.session_state:
+    st.success(st.session_state.pop("flash"))
 
 # Outside the form, so the exit fields appear/disappear immediately
 is_closed = st.checkbox("Trade is closed", value=True)
 
-with st.form("new_trade", clear_on_submit=False):
+with st.form(f"new_trade_{st.session_state.form_id}"):
     c1, c2, c3 = st.columns(3)
     ticker = c1.text_input("Ticker", placeholder="AAPL")
     side = c2.selectbox("Side", ["LONG", "SHORT"])
@@ -69,6 +76,8 @@ if submitted:
                 strategy=strategy.strip() or None,
                 notes=notes.strip() or None,
             )
-            st.success(f"Saved trade #{trade_id}: {side} {quantity:g} {ticker.strip().upper()}")
+            st.session_state.flash = f"Saved trade #{trade_id}: {side} {quantity:g} {ticker.strip().upper()}"
+            st.session_state.form_id += 1
+            st.rerun()
         except Exception as exc:
             st.error(f"Could not save the trade: {exc}")

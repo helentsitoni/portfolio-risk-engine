@@ -43,3 +43,18 @@ def get_trades():
     df = pd.DataFrame(rows, columns=columns)
     df[NUMERIC_COLUMNS] = df[NUMERIC_COLUMNS].astype(float)
     return df
+
+
+
+def delete_trade(trade_id):
+    """Σβήνει μία συναλλαγή. Επιστρέφει 1 αν σβήστηκε, 0 αν δεν βρέθηκε."""
+    sql = "DELETE FROM trades WHERE id = %s;"
+
+    conn = get_connection()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                cur.execute(sql, (int(trade_id),))
+                return cur.rowcount
+    finally:
+        conn.close()
